@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancel Booking{% endblock %}
+
+{% block content %}
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card mt-5 border border-primary rounded">
+          <div class="card-header bg-primary text-white">
+            <h2 class="mb-0">Cancel Booking</h2>
+          </div>
+          <div class="card-body">
+            <p class="lead">Are you sure you want to cancel your booking (ID: {{ booking.id }})?</p>
+            <form action="{% url 'bookings:cancel_booking' booking.id %}" method="POST">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-block">Cancel Booking</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

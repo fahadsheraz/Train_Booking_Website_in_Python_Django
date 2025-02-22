@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - Train Booking System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <h1 class="display-4 mb-4">About Train Booking System</h1>
+            <p class="lead">Your trusted partner for hassle-free train ticket bookings across the country.</p>
+            <p>We are committed to providing the best train booking experience with our user-friendly platform, competitive prices, and excellent customer service.</p>
+        </div>
+        <div class="col-md-6">
+            <img src="{% static 'img/About-Page.jpg' %}" alt="About Us" class="img-fluid rounded shadow w-100 h-100">
+            {% comment %} <img src="{% static 'img/herobg.jpeg' %}" alt="About Us" class="img-fluid rounded shadow"> {% endcomment %}
+        </div>
+    </div>
+
+    <!-- Our Mission -->
+    <div class="row mb-5">
+        <div class="col-md-12 text-center">
+            <h2 class="mb-4">Our Mission</h2>
+            <p class="lead">To revolutionize train travel by making ticket booking simple, efficient, and accessible to everyone.</p>
+        </div>
+    </div>
+
+    <!-- Why Choose Us -->
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <h2 class="text-center mb-4">Why Choose Us</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-ticket-alt fa-3x text-primary mb-3"></i>
+                            <h4>Easy Booking</h4>
+                            <p>Book your train tickets in just a few clicks with our user-friendly interface.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+                            <h4>Secure Payments</h4>
+                            <p>Your transactions are protected with industry-standard security measures.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-headset fa-3x text-primary mb-3"></i>
+                            <h4>24/7 Support</h4>
+                            <p>Our customer support team is always ready to assist you.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Our Stats -->
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <div class="bg-light p-4 rounded">
+                <h2 class="text-center mb-4">Our Impact</h2>
+                <div class="row text-center">
+                    <div class="col-md-3 col-6 mb-4">
+                        <h3 class="text-primary">1M+</h3>
+                        <p>Happy Customers</p>
+                    </div>
+                    <div class="col-md-3 col-6 mb-4">
+                        <h3 class="text-primary">500+</h3>
+                        <p>Cities Covered</p>
+                    </div>
+                    <div class="col-md-3 col-6 mb-4">
+                        <h3 class="text-primary">10K+</h3>
+                        <p>Daily Bookings</p>
+                    </div>
+                    <div class="col-md-3 col-6 mb-4">
+                        <h3 class="text-primary">99%</h3>
+                        <p>Customer Satisfaction</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Our Team -->
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <h2 class="text-center mb-4">Our Team</h2>
+            <div class="row">
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="card h-100">
+                        <img src="{% static 'img/img2.jpg' %}" class="card-img-top" alt="Team Member">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">John Doe</h5>
+                            <p class="card-text text-muted">CEO & Founder</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="card h-100">
+                        <img src="{% static 'img/img2.jpg' %}" class="card-img-top" alt="Team Member">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Jane Smith</h5>
+                            <p class="card-text text-muted">Operations Head</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="card h-100">
+                        <img src="{% static 'img/img2.jpg' %}" class="card-img-top" alt="Team Member">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Mike Johnson</h5>
+                            <p class="card-text text-muted">Technical Lead</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="card h-100">
+                        <img src="{% static 'img/img2.jpg' %}" class="card-img-top" alt="Team Member">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Sarah Williams</h5>
+                            <p class="card-text text-muted">Customer Support</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.team-member img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-bottom: 1rem;
+}
+
+.stats-item {
+    padding: 2rem;
+    text-align: center;
+}
+
+.stats-item h3 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+</style>
+{% endblock %}

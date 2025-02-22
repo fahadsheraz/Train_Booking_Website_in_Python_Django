@@ -1,0 +1,390 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Home - Pakistan Railways{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+<style>
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(rgba(0, 103, 71, 0.8), rgba(0, 66, 37, 0.9)), url('{% static "img/backgrounds/hero-bg.jpg" %}');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('{% static "img/patterns/pattern.png" %}');
+    opacity: 0.1;
+    animation: patternMove 20s linear infinite;
+}
+
+@keyframes patternMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 100px 100px; }
+}
+
+.search-box {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    transform: translateY(20px);
+}
+
+/* Route Cards */
+.route-card {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.route-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 30px rgba(0,0,0,0.15);
+}
+
+.route-image {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.route-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.route-card:hover .route-image img {
+    transform: scale(1.1);
+}
+
+.route-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.route-card:hover .route-overlay {
+    opacity: 1;
+}
+
+.route-details {
+    padding: 20px;
+}
+
+.route-details .badge {
+    font-size: 0.8rem;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+}
+
+/* Features Section */
+.feature-card {
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    overflow: hidden;
+    position: relative;
+}
+
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: -1;
+}
+
+.feature-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--primary);
+}
+
+.feature-card:hover::before {
+    opacity: 0.1;
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto;
+    background: rgba(var(--primary-rgb), 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover .feature-icon {
+    background: var(--primary);
+    transform: rotateY(360deg);
+}
+
+.feature-card:hover .feature-icon i {
+    color: white !important;
+}
+
+/* Animations */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+}
+
+.animate-on-scroll.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.card-title {
+    font-size: 25px;  /* Adjust font size as needed */
+    margin-left: 20px;
+    
+    font-weight: bold; /* Optional: Make it bold */
+    margin-top: 15px;
+}
+
+.text-primary{
+    color: #006747 !important;
+}
+
+
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section with Gradient Overlay -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row min-vh-75 align-items-center">
+            <div class="col-lg-8 mx-auto text-center text-white">
+                <h1 class="display-3 fw-bold mb-4 animate__animated animate__fadeInDown">Welcome to Pakistan Railways</h1>
+                <p class="lead fs-4 mb-5 animate__animated animate__fadeInUp animate__delay-1s">Book your train tickets easily and travel across Pakistan</p>
+            </div>
+        </div>
+        
+        <!-- Search Form -->
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="search-box p-4 animate__animated animate__fadeInUp animate__delay-2s">
+                    <form action="{% url 'trains:search' %}" method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="source" class="form-label fw-bold">
+                                <i class="fas fa-map-marker-alt text-primary me-2"></i>From
+                            </label>
+                            <select name="source" id="source" class="form-select form-select-lg" required>
+                                <option value="">Select Source Station</option>
+                                {% for station in stations %}
+                                <option value="{{ station.id }}">{{ station.name }} ({{ station.code }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="destination" class="form-label fw-bold">
+                                <i class="fas fa-map-marker text-primary me-2"></i>To
+                            </label>
+                            <select name="destination" id="destination" class="form-select form-select-lg" required>
+                                <option value="">Select Destination Station</option>
+                                {% for station in stations %}
+                                <option value="{{ station.id }}">{{ station.name }} ({{ station.code }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="date" class="form-label fw-bold">
+                                <i class="fas fa-calendar text-primary me-2"></i>Date
+                            </label>
+                            <input type="date" class="form-control form-control-lg" id="date" name="date" required>
+                        </div>
+                        <div class="col-md-12 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-search me-2"></i>Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Routes Section -->
+<div class="container py-5">
+    <div class="text-center mb-5 animate-on-scroll">
+        <h2 class="display-5 fw-bold">Popular Routes</h2>
+        <p class="lead text-muted">Discover our most popular train routes across Pakistan</p>
+    </div>
+    <div class="row g-4">
+        {% for route in featured_routes %}
+        <div class="col-md-4">
+            <div class="route-card h-100 animate-on-scroll" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1|add:99 }}00">
+                <div class="route-image">
+                    {% if route.train.image %}
+                    <img src="{{ route.train.image.url }}"
+                         class="card-img-top"
+                         alt="{{ route.train.name }}"
+                         style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <img src="{% static 'img/trains/default-train.jpg' %}"
+                         class="card-img-top"
+                         alt="{{ route.train.name }}"
+                         style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="route-overlay">
+                        <span class="badge bg-primary">{{ route.train.train_type }}</span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <h5 class="card-title text-primary">{{ route.train.name }}</h5>
+                    <div class="route-details">
+                        <div class="d-flex justify-content-between mb-3">
+                            <div>
+                                <small class="text-muted">From</small>
+                                <p class="mb-0 fw-bold">{{ route.source.name }}</p>
+                                <small class="text-primary">{{ route.departure_time|time:"H:i" }}</small>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-train text-primary"></i>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted">To</small>
+                                <p class="mb-0 fw-bold">{{ route.destination.name }}</p>
+                                <small class="text-primary">{{ route.arrival_time|time:"H:i" }}</small>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="fare">
+                                <small class="text-muted">Starting from</small>
+                                <p class="mb-0 fw-bold text-primary">PKR {{ route.base_fare|floatformat:0|intcomma }}</p>
+                            </div>
+                            <a href="{% url 'trains:search' %}?source={{ route.source.id }}&destination={{ route.destination.id }}" 
+                               class="btn btn-outline-primary">
+                                Book Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="bg-light py-5">
+    <div class="container">
+        <div class="text-center mb-5 animate-on-scroll">
+            <h2 class="display-5 fw-bold">Why Choose Pakistan Railways?</h2>
+            <p class="lead text-muted">Experience the best of train travel with our premium services</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-card text-center p-4 bg-white animate-on-scroll" data-aos="fade-up">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-clock fa-3x text-primary"></i>
+                    </div>
+                    <h4>Convenient Timings</h4>
+                    <p class="text-muted">Multiple departures throughout the day</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card text-center p-4 bg-white animate-on-scroll" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-shield-alt fa-3x text-primary"></i>
+                    </div>
+                    <h4>Safe Travel</h4>
+                    <p class="text-muted">Enhanced safety measures Pakistan Railways </p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card text-center p-4 bg-white animate-on-scroll" data-aos="fade-up" data-aos-delay="400">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-percent fa-3x text-primary"></i>
+                    </div>
+                    <h4>Best Fares</h4>
+                    <p class="text-muted">Competitive prices and discounts</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card text-center p-4 bg-white animate-on-scroll" data-aos="fade-up" data-aos-delay="600">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-headset fa-3x text-primary"></i>
+                    </div>
+                    <h4>24/7 Support</h4>
+                    <p class="text-muted">Always here to help you with care and dedication!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    // Initialize AOS
+    AOS.init({
+        duration: 800,
+        once: true
+    });
+
+    // Set minimum date for date picker to today
+    document.getElementById('date').min = new Date().toISOString().split('T')[0];
+
+    // Animate elements on scroll
+    const observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.animate-on-scroll').forEach(element => {
+        observer.observe(element);
+    });
+</script>
+{% endblock %}

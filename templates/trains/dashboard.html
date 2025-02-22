@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Train Booking System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+        <!-- User Profile Section -->
+    <div class="row mb-4 d-flex align-items-center">
+        <div class="col-md-4">
+            <div class="card h-100 d-flex align-items-center justify-content-center">
+                <div class="card-body text-center">
+                    {% if user.profile.profile_picture %}
+                    <img src="{{ user.profile.profile_picture.url }}" alt="Profile Picture" 
+                         class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                    <img src="{% static 'img/img2.jpg' %}" alt="Default Profile" 
+                         class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% endif %}
+                    <h4>{{ user.get_full_name|default:user.username }}</h4>
+                    <p class="text-muted">Member since {{ user.date_joined|date:"F Y" }}</p>
+                    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-primary">Edit Profile</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Profile Information</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                            <p><strong>Phone:</strong> {{ user.profile.phone_number|default:"Not provided" }}</p>
+                            <p><strong>Date of Birth:</strong> {{ user.profile.date_of_birth|date:"F d, Y"|default:"Not provided" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Address:</strong> {{ user.profile.address|default:"Not provided" }}</p>
+                            <p><strong>City:</strong> {{ user.profile.city|default:"Not provided" }}</p>
+                            <p><strong>Country:</strong> {{ user.profile.country|default:"Not provided" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    
+    
+    <!-- User Profile Section -->
+    {% comment %} <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    {% if user.profile.profile_picture %}
+                    <img src="{{ user.profile.profile_picture.url }}" alt="Profile Picture" 
+                         class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                    <img src="{% static 'img/img2.jpg' %}" alt="Default Profile" 
+                         class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% endif %}
+                    <h4>{{ user.get_full_name|default:user.username }}</h4>
+                    <p class="text-muted">Member since {{ user.date_joined|date:"F Y" }}</p>
+                    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-primary">Edit Profile</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Profile Information</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                            <p><strong>Phone:</strong> {{ user.profile.phone_number|default:"Not provided" }}</p>
+                            <p><strong>Date of Birth:</strong> {{ user.profile.date_of_birth|date:"F d, Y"|default:"Not provided" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Address:</strong> {{ user.profile.address|default:"Not provided" }}</p>
+                            <p><strong>City:</strong> {{ user.profile.city|default:"Not provided" }}</p>
+                            <p><strong>Country:</strong> {{ user.profile.country|default:"Not provided" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    
+            
+        
+
+        
+    </div> {% endcomment %}
+
+    <!-- Booking Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Upcoming Trips</h6>
+                    <h2 class="mb-0">{{ upcoming_bookings.count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Completed Trips</h6>
+                    <h2 class="mb-0">{{ past_bookings.count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Total Distance</h6>
+                    <h2 class="mb-0">{{ total_distance|default:"0" }} km</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Reward Points</h6>
+                    <h2 class="mb-0">{{ reward_points|default:"0" }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Bookings -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Upcoming Bookings</h5>
+        </div>
+        <div class="card-body">
+            {% if upcoming_bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Train</th>
+                            <th>From - To</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in upcoming_bookings %}
+                        <tr>
+                            <td>{{ booking.booking_number }}</td>
+                            <td>{{ booking.schedule.route.train.name }}</td>
+                            <td>{{ booking.schedule.route.source.name }} - {{ booking.schedule.route.destination.name }}</td>
+                            <td>{{ booking.schedule.date|date:"M d, Y" }}</td>
+                            <td><span class="badge bg-success">{{ booking.booking_status }}</span></td>
+                            <td>
+                                <a href="{% url 'bookings:detail' booking.id %}" class="btn btn-sm btn-primary">View</a>
+                                <a href="{% url 'bookings:cancel' booking.id %}" class="btn btn-sm btn-danger">Cancel</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No upcoming bookings found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Past Bookings -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Past Bookings</h5>
+        </div>
+        <div class="card-body">
+            {% if past_bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Train</th>
+                            <th>From - To</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in past_bookings %}
+                        <tr>
+                            <td>{{ booking.booking_number }}</td>
+                            <td>{{ booking.schedule.route.train.name }}</td>
+                            <td>{{ booking.schedule.route.source.name }} - {{ booking.schedule.route.destination.name }}</td>
+                            <td>{{ booking.schedule.date|date:"M d, Y" }}</td>
+                            <td><span class="badge bg-secondary">{{ booking.booking_status }}</span></td>
+                            <td>
+                                <a href="{% url 'bookings:detail' booking.id %}" class="btn btn-sm btn-primary">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No past bookings found.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    background-color: transparent;
+    border-bottom: 1px solid rgba(0,0,0,0.125);
+}
+
+.card-title{
+    margin-bottom: 20px;
+}
+
+.table th {
+    border-top: none;
+}
+
+.badge {
+    padding: 8px 12px;
+}
+
+.stat-card {
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-card i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+</style>
+{% endblock %}

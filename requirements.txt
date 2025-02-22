@@ -1,0 +1,12 @@
+tabulate==0.9.0
+datetime==5.4
+Django==5.1.6
+django-crispy-forms==2.1
+crispy-bootstrap5==2023.10
+django-admin-interface==0.28.5
+Pillow==10.2.0
+django-compressor==4.4
+django-bootstrap5==23.3
+python-dotenv==1.0.1
+whitenoise==6.6.0
+django-allauth==0.61.1

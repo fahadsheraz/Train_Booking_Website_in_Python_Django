@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search Trains - Train Booking System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Search Form -->
+    <div class="search-form bg-light p-4 rounded mb-4">
+        <form action="{% url 'trains:search' %}" method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="source" class="form-label">From</label>
+                <select name="source" id="source" class="form-select" required>
+                    <option value="">Select Source Station</option>
+                    {% for station in stations %}
+                    <option value="{{ station.id }}" {% if request.GET.source == station.id|stringformat:"s" %}selected{% endif %}>
+                        {{ station.name }} ({{ station.code }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="destination" class="form-label">To</label>
+                <select name="destination" id="destination" class="form-select" required>
+                    <option value="">Select Destination Station</option>
+                    {% for station in stations %}
+                    <option value="{{ station.id }}" {% if request.GET.destination == station.id|stringformat:"s" %}selected{% endif %}>
+                        {{ station.name }} ({{ station.code }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="date" class="form-label">Date of Journey</label>
+                <input type="date" class="form-control datepicker" id="date" name="date" 
+                       value="{{ request.GET.date }}" required>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Search Trains</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Search Results -->
+    {% if results %}
+    <h2 class="mb-4">Available Trains</h2>
+    <div class="search-results">
+        {% for schedule in results %}
+        <div style="border-color: #006747;" class="card mb-3 train-card border">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h5 class="card-title text-primary">{{ schedule.route.train.name }}</h5>
+                        <p class="text-muted">{{ schedule.route.train.train_type }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="departure">
+                            <p class="mb-1"><strong>{{ schedule.route.source.name }}</strong></p>
+                            <h5 class="text-primary">{{ schedule.route.departure_time|time:"H:i" }}</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="arrival">
+                            <p class="mb-1"><strong>{{ schedule.route.destination.name }}</strong></p>
+                            <h5 class="text-primary">{{ schedule.route.arrival_time|time:"H:i" }}</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="price-booking text-end">
+                            <h4 class="price mb-3">Rs - {{ schedule.route.base_fare }}/-</h4>
+                            <p class="seats mb-2">Available Seats: {{ schedule.available_seats }}</p>
+                            <a href="{% url 'bookings:create' schedule.id %}" class="btn btn-primary">Book Now</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Train Details Collapse -->
+                <div class="mt-3">
+                    <button class="btn btn-link p-0" type="button" data-bs-toggle="collapse" 
+                            data-bs-target="#details{{ schedule.id }}">
+                        View Details
+                    </button>
+                    <div class="collapse mt-2" id="details{{ schedule.id }}">
+                        <div class="card card-body bg-light">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Train Information</h6>
+                                    <p>{{ schedule.route.train.description }}</p>
+                                    <h6>Amenities</h6>
+                                    <ul class="list-inline">
+                                        {% for amenity, value in schedule.route.train.amenities.items %}
+                                        <li class="list-inline-item"><i class="fas fa-check text-success"></i> {{ amenity }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Journey Details</h6>
+                                    <p><strong>Distance:</strong> {{ schedule.route.distance }} km</p>
+                                    <p><strong>Duration:</strong> 
+                                        {% with departure=schedule.route.departure_time arrival=schedule.route.arrival_time %}
+                                        {{ departure|time:"H:i" }} - {{ arrival|time:"H:i" }}
+                                        {% endwith %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        {% if request.GET.source %}
+        <div class="alert alert-info">
+            No trains found for the selected route and date. Please try different dates or routes.
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+.text-primary{
+    color: #006747 !important;
+    
+}
+.train-card {
+    transition: transform 0.2s ease;
+}
+
+.train-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.departure, .arrival {
+    position: relative;
+    padding-left: 20px;
+}
+
+.departure:before, .arrival:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    transform: translateY(-50%);
+}
+
+.price {
+    color: var(--primary-color);
+    font-weight: bold;
+}
+
+.seats {
+    color: var(--success-color);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ train.name }} - Train Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Train Information -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <h2 class="card-title">{{ train.name }}</h2>
+                    <p class="text-muted">Train Number: {{ train.number }}</p>
+                    <div class="train-type mb-3">
+                        <span class="badge bg-primary">{{ train.train_type }}</span>
+                    </div>
+                    <p>{{ train.description }}</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="train-stats">
+                        <div class="stat-item mb-3">
+                            <h5>Total Seats</h5>
+                            <p class="h3 text-primary">{{ train.total_seats }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Amenities -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4 class="mb-0">Amenities</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for amenity, value in train.amenities.items %}
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="amenity-item text-center">
+                        <i class="fas fa-check-circle text-success mb-2"></i>
+                        <p class="mb-0">{{ amenity }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Routes -->
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">Available Routes</h4>
+        </div>
+        <div class="card-body">
+            {% if routes %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Departure</th>
+                            <th>Arrival</th>
+                            <th>Distance</th>
+                            <th>Base Fare</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for route in routes %}
+                        <tr>
+                            <td>
+                                <strong>{{ route.source.name }}</strong><br>
+                                <small class="text-muted">{{ route.source.city }}</small>
+                            </td>
+                            <td>
+                                <strong>{{ route.destination.name }}</strong><br>
+                                <small class="text-muted">{{ route.destination.city }}</small>
+                            </td>
+                            <td>{{ route.departure_time|time:"H:i" }}</td>
+                            <td>{{ route.arrival_time|time:"H:i" }}</td>
+                            <td>{{ route.distance }} km</td>
+                            <td>
+                                <span class="price">₹{{ route.base_fare }}</span>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-primary btn-sm" 
+                                        data-bs-toggle="modal" data-bs-target="#bookingModal{{ route.id }}">
+                                    Book Now
+                                </button>
+                            </td>
+                        </tr>
+
+                        <!-- Booking Modal -->
+                        <div class="modal fade" id="bookingModal{{ route.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Book Ticket</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form action="{% url 'bookings:create' %}" method="post" class="booking-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="route_id" value="{{ route.id }}">
+                                            
+                                            <div class="mb-3">
+                                                <label class="form-label">Journey Details</label>
+                                                <p>
+                                                    <strong>From:</strong> {{ route.source.name }}<br>
+                                                    <strong>To:</strong> {{ route.destination.name }}<br>
+                                                    <strong>Departure:</strong> {{ route.departure_time|time:"H:i" }}<br>
+                                                    <strong>Arrival:</strong> {{ route.arrival_time|time:"H:i" }}
+                                                </p>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label for="journey_date" class="form-label">Journey Date</label>
+                                                <input type="date" class="form-control" id="journey_date" 
+                                                       name="journey_date" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label for="passengers" class="form-label">Number of Passengers</label>
+                                                <select class="form-select" id="passengers" name="passengers" required>
+                                                    {% for i in "12345"|make_list %}
+                                                    <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+
+                                            <div class="text-end">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <button type="submit" class="btn btn-primary">Proceed to Book</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No routes available for this train.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.amenity-item {
+    padding: 15px;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    transition: transform 0.2s;
+}
+
+.amenity-item:hover {
+    transform: translateY(-5px);
+}
+
+.price {
+    color: var(--primary-color);
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.train-stats {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.booking-form label {
+    font-weight: 500;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set minimum date for journey date inputs
+    const dateInputs = document.querySelectorAll('input[type="date"]');
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const minDate = tomorrow.toISOString().split('T')[0];
+    
+    dateInputs.forEach(input => {
+        input.min = minDate;
+    });
+});
+</script>
+{% endblock %}

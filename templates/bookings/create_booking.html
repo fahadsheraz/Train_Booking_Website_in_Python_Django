@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Create Booking - Train Booking System{% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <h2 class="card-title">Book Train Tickets</h2>
+                    <div class="train-details mb-4">
+                        <h4>{{ schedule.route.train.name }}</h4>
+                        <div class="route-info">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="mb-0"><strong>From:</strong> {{ schedule.route.source.name }}</p>
+                                    <small class="text-muted">{{ schedule.route.departure_time|time }}</small>
+                                </div>
+                                <div class="text-center">
+                                    <i class="fas fa-arrow-right"></i>
+                                </div>
+                                <div>
+                                    <p class="mb-0"><strong>To:</strong> {{ schedule.route.destination.name }}</p>
+                                    <small class="text-muted">{{ schedule.route.arrival_time|time }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" id="booking-form">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="journey_date" class="form-label">Journey Date</label>
+                            <input type="date" name="journey_date" id="journey_date" class="form-control datepicker" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="passengers" class="form-label">Number of Passengers</label>
+                            <input type="number" name="passengers" id="passengers" class="form-control" min="1" max="{{ schedule.available_seats }}" value="1" required>
+                            <small class="text-muted">Available seats: {{ schedule.available_seats }}</small>
+                        </div>
+                        <div class="total-fare mb-3">
+                            <h5>Total Fare: Rs <span id="total-fare">{{ schedule.route.base_fare }}</span></h5>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Proceed to Payment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h4 class="card-title">Fare Details</h4>
+                    <div class="fare-breakdown">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Base Fare</span>
+                            <span>Rs {{ schedule.route.base_fare }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Service Charge</span>
+                            <span>Rs 20/-</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong>Total Amount</strong>
+                            <strong>Rs<span id="final-fare">{{ schedule.route.base_fare|add:"20" }}</span></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const passengersInput = document.getElementById('passengers');
+    const baseFare = {{ schedule.route.base_fare }};
+    const serviceCharge = 20;
+    
+    function updateFare() {
+        const passengers = parseInt(passengersInput.value) || 1;
+        const totalFare = baseFare * passengers;
+        const finalFare = totalFare + serviceCharge;
+        
+        document.getElementById('total-fare').textContent = totalFare;
+        document.getElementById('final-fare').textContent = finalFare;
+    }
+    
+    passengersInput.addEventListener('input', updateFare);
+});
+</script>
+{% endblock %}
+{% endblock %}
+
+
+{% block extra_css %}
+
+.card-body {
+    {% comment %} margin-top: 70px; {% endcomment %}
+}
+
+
+{% endblock %}
